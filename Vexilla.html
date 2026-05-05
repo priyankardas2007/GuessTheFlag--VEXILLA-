@@ -1,0 +1,709 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>🎌 VEXILLA · Arcade Flag Quiz</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      min-height: 100vh;
+      background: linear-gradient(145deg, #0b1a2e 0%, #030713 100%);
+      font-family: 'Segoe UI', 'Poppins', 'Orbitron', 'Inter', system-ui, monospace;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 1.2rem;
+    }
+
+    /* NEO-BRUTALIST / CYBERPUNK CARD */
+    .game-core {
+      max-width: 1300px;
+      width: 100%;
+      background: #0b1020dd;
+      backdrop-filter: blur(2px);
+      border-radius: 2rem;
+      border: 3px solid #ffd966;
+      box-shadow: 0 30px 40px rgba(0, 0, 0, 0.6), inset 0 0 20px rgba(255, 200, 100, 0.2);
+      transition: 0.2s;
+      overflow: hidden;
+    }
+
+    /* header with retro gauge */
+    .arcade-header {
+      background: #03060d;
+      padding: 1rem 2rem;
+      border-bottom: 3px solid #ffaa33;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .score-panel {
+      display: flex;
+      gap: 1.8rem;
+      background: #000000aa;
+      padding: 0.3rem 1.5rem;
+      border-radius: 60px;
+      backdrop-filter: blur(4px);
+      border: 1px solid #ffb347;
+    }
+
+    .score-unit {
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      font-weight: 800;
+      color: #ffefcf;
+      font-size: 1rem;
+      font-family: 'Orbitron', monospace;
+    }
+
+    .score-unit span:first-child {
+      font-size: 1.3rem;
+    }
+
+    .score-number {
+      font-size: 2.1rem;
+      font-weight: 900;
+      color: #f9c851;
+      text-shadow: 0 0 8px #ffae33;
+      letter-spacing: 2px;
+    }
+
+    /* BOSS HEALTH BAR STYLE (lives) */
+    .vital-section {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background: #00000077;
+      padding: 0.4rem 1rem;
+      border-radius: 3rem;
+    }
+
+    .lives-badge {
+      font-size: 0.7rem;
+      color: #ffbc6e;
+      letter-spacing: 1px;
+    }
+
+    .health-container {
+      display: flex;
+      gap: 8px;
+    }
+
+    .health-pip {
+      width: 28px;
+      height: 12px;
+      background: #b32d2d;
+      border-radius: 20px;
+      transition: 0.2s;
+      box-shadow: 0 0 6px #ff5a5a;
+    }
+
+    .health-pip.lost {
+      background: #2e2a35;
+      box-shadow: none;
+      opacity: 0.5;
+    }
+
+    /* difficulty toggles — arcade pill */
+    .diff-arcade {
+      display: flex;
+      gap: 10px;
+      background: #00000077;
+      padding: 5px 12px;
+      border-radius: 100px;
+    }
+
+    .diff-btn {
+      background: #1e2a2f;
+      border: none;
+      font-family: 'Orbitron', monospace;
+      font-weight: bold;
+      font-size: 0.8rem;
+      padding: 5px 16px;
+      border-radius: 40px;
+      color: #bdd4d9;
+      cursor: pointer;
+      transition: 0.1s linear;
+      letter-spacing: 1px;
+    }
+
+    .diff-btn.active {
+      background: #f0a43a;
+      color: #0f1a1f;
+      box-shadow: 0 0 12px #ffb347;
+      border: 1px solid #fff0b5;
+    }
+
+    /* FLAG ARENA WITH GLOW */
+    .flag-arena {
+      display: flex;
+      justify-content: center;
+      padding: 2rem 1.5rem 1rem 1.5rem;
+    }
+
+    .flag-tower {
+      background: linear-gradient(145deg, #121c28, #07111e);
+      border-radius: 70px;
+      padding: 20px 25px;
+      border: 2px solid #ffce7a;
+      box-shadow: 0 25px 35px rgba(0, 0, 0, 0.5), inset 0 0 15px #ffcd7e30;
+    }
+
+    .flag-polaroid {
+      background: #0b0f17;
+      padding: 0.8rem;
+      border-radius: 48px;
+    }
+
+    .flag-img {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 4 / 3;
+      object-fit: cover;
+      border-radius: 36px;
+      background: #ede7d5;
+      box-shadow: 0 20px 30px -5px black;
+      border: 3px solid #ffcd88;
+      transition: transform 0.15s ease;
+    }
+
+    .challenge-text {
+      text-align: center;
+      margin-top: 18px;
+      font-family: 'Orbitron', monospace;
+      font-size: 1.6rem;
+      font-weight: 800;
+      background: linear-gradient(135deg, #ffe2b5, #ffbc60);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 0 2px 5px #00000050;
+      letter-spacing: -0.5px;
+    }
+
+    .hint-chip {
+      text-align: center;
+      background: #00000099;
+      display: inline-block;
+      width: auto;
+      margin: 8px auto 0;
+      padding: 4px 18px;
+      border-radius: 60px;
+      font-size: 0.7rem;
+      color: #eac281;
+      font-family: monospace;
+      backdrop-filter: blur(4px);
+    }
+
+    /* options grid — gameboy style tiles */
+    .choices-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 18px;
+      padding: 1.8rem 2rem 2rem;
+    }
+
+    .choice-card {
+      background: radial-gradient(circle at 10% 20%, #212f3b, #101a22);
+      border: 1px solid #f5bc6e;
+      border-radius: 60px;
+      padding: 14px 6px;
+      text-align: center;
+      font-weight: 800;
+      font-size: 1rem;
+      font-family: 'Segoe UI', 'Poppins', monospace;
+      color: #f9eac3;
+      cursor: pointer;
+      transition: all 0.08s linear;
+      letter-spacing: 0.5px;
+      backdrop-filter: blur(4px);
+      box-shadow: 0 6px 0 #050b0e;
+      transform: translateY(-2px);
+    }
+
+    .choice-card:hover:not(:disabled) {
+      background: #3b5a4b;
+      border-color: #ffde9e;
+      transform: translateY(-3px);
+      box-shadow: 0 8px 0 #050b0e;
+    }
+
+    .choice-card:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #050b0e;
+    }
+
+    .choice-card.correct-highlight {
+      background: #2c8c4b;
+      border-color: #dbffb0;
+      box-shadow: 0 0 20px #49ff8b;
+    }
+
+    .choice-card.wrong-highlight {
+      background: #a13333;
+      text-decoration: line-through;
+      border-color: #ff8888;
+    }
+
+    .choice-card:disabled {
+      opacity: 0.9;
+      transform: translateY(0);
+      cursor: default;
+    }
+
+    /* FEEDBACK ZONE - CRT */
+    .feedback-crt {
+      margin: 0 2rem 0.8rem;
+      background: #000000aa;
+      border-radius: 60px;
+      padding: 0.6rem 1.8rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      border-left: 6px solid #ffc857;
+      font-family: monospace;
+      font-weight: bold;
+      backdrop-filter: blur(4px);
+    }
+
+    .feedback-text {
+      font-size: 0.95rem;
+      color: #fbffcf;
+      letter-spacing: 0.3px;
+    }
+
+    .streak-glint {
+      background: #00000066;
+      padding: 4px 12px;
+      border-radius: 30px;
+      font-size: 0.9rem;
+      color: #ffd966;
+    }
+
+    /* action cluster */
+    .action-cluster {
+      display: flex;
+      justify-content: center;
+      gap: 25px;
+      padding: 0.8rem 2rem 2rem;
+    }
+
+    .arcade-btn {
+      background: #ffc164;
+      border: none;
+      font-weight: 800;
+      font-family: 'Orbitron', monospace;
+      font-size: 1rem;
+      padding: 12px 28px;
+      border-radius: 60px;
+      cursor: pointer;
+      box-shadow: 0 6px 0 #8b551f;
+      transition: 0.05s linear;
+      color: #1f2d1c;
+    }
+
+    .arcade-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 2px 0 #8b551f;
+    }
+
+    .reset-btn-alt {
+      background: #4d3a24;
+      color: #ffeaaf;
+      box-shadow: 0 6px 0 #2d1f10;
+    }
+
+    @media (max-width: 650px) {
+      .choices-grid {
+        grid-template-columns: 1fr;
+        gap: 12px;
+      }
+      .challenge-text {
+        font-size: 1.2rem;
+      }
+      .health-pip {
+        width: 20px;
+      }
+    }
+
+    @keyframes flagPulse {
+      0% { transform: scale(0.98); filter: brightness(0.9);}
+      100% { transform: scale(1); filter: brightness(1);}
+    }
+    .flag-pop {
+      animation: flagPulse 0.28s ease-out;
+    }
+  </style>
+</head>
+<body>
+<div class="game-core" id="vexillaApp">
+  <div class="arcade-header">
+    <div class="score-panel">
+      <div class="score-unit">🏆 SCORE <span class="score-number" id="totalScore">0</span></div>
+      <div class="score-unit">⚡ STREAK <span class="score-number" id="streakCount">0</span></div>
+    </div>
+    <div class="vital-section">
+      <div class="lives-badge">🛡️ VEXILLUM HEALTH</div>
+      <div class="health-container" id="healthBarContainer"></div>
+    </div>
+    <div class="diff-arcade" id="diffSelector">
+      <button class="diff-btn" data-diff="easy">🌿 EASY</button>
+      <button class="diff-btn active" data-diff="medium">⚡ MEDIUM</button>
+      <button class="diff-btn" data-diff="hard">💀 HARD</button>
+    </div>
+  </div>
+
+  <div class="flag-arena">
+    <div class="flag-tower">
+      <div class="flag-polaroid">
+        <img class="flag-img" id="currentFlagImage" alt="national flag" src="https://flagcdn.com/w320/jp.png">
+      </div>
+      <div class="challenge-text">⚡ IDENTIFY THE FLAG ⚡</div>
+      <div style="text-align: center;"><span class="hint-chip" id="regionLegend">✦ vexillology challenge ✦</span></div>
+    </div>
+  </div>
+
+  <div class="feedback-crt">
+    <div class="feedback-text" id="globalMessageArea">🎮 PRESS A BUTTON · STREAK = HIGHER REWARD</div>
+    <div class="streak-glint" id="streakHint">🔥 multiplier active</div>
+  </div>
+
+  <div class="choices-grid" id="optionsContainer"></div>
+
+  <div class="action-cluster">
+    <button class="arcade-btn reset-btn-alt" id="fullResetButton">🔄 RESTART QUEST</button>
+    <button class="arcade-btn" id="nextFlagButton">🚀 NEXT FLAG →</button>
+  </div>
+</div>
+
+<script>
+  // ==================== GIANT FLAG DATABASE (210+ nations) ====================
+  const NATIONS = [
+    "Afghanistan", "Albania", "Algeria", "Andorra", "Angola", "Argentina", "Armenia", "Australia", "Austria", "Azerbaijan",
+    "Bahamas", "Bahrain", "Bangladesh", "Barbados", "Belarus", "Belgium", "Belize", "Benin", "Bhutan", "Bolivia",
+    "Bosnia and Herzegovina", "Botswana", "Brazil", "Brunei", "Bulgaria", "Burkina Faso", "Burundi", "Cabo Verde", "Cambodia", "Cameroon",
+    "Canada", "Central African Republic", "Chad", "Chile", "China", "Colombia", "Comoros", "Congo", "Costa Rica", "Croatia",
+    "Cuba", "Cyprus", "Czech Republic", "Denmark", "Djibouti", "Dominica", "Dominican Republic", "Ecuador", "Egypt", "El Salvador",
+    "Equatorial Guinea", "Eritrea", "Estonia", "Eswatini", "Ethiopia", "Fiji", "Finland", "France", "Gabon", "Gambia",
+    "Georgia", "Germany", "Ghana", "Greece", "Grenada", "Guatemala", "Guinea", "Guinea-Bissau", "Guyana", "Haiti",
+    "Honduras", "Hungary", "Iceland", "India", "Indonesia", "Iran", "Iraq", "Ireland", "Israel", "Italy",
+    "Jamaica", "Japan", "Jordan", "Kazakhstan", "Kenya", "Kiribati", "Kuwait", "Kyrgyzstan", "Laos", "Latvia",
+    "Lebanon", "Lesotho", "Liberia", "Libya", "Liechtenstein", "Lithuania", "Luxembourg", "Madagascar", "Malawi", "Malaysia",
+    "Maldives", "Mali", "Malta", "Marshall Islands", "Mauritania", "Mauritius", "Mexico", "Micronesia", "Moldova", "Monaco",
+    "Mongolia", "Montenegro", "Morocco", "Mozambique", "Myanmar", "Namibia", "Nauru", "Nepal", "Netherlands", "New Zealand",
+    "Nicaragua", "Niger", "Nigeria", "North Korea", "North Macedonia", "Norway", "Oman", "Pakistan", "Palau", "Palestine",
+    "Panama", "Papua New Guinea", "Paraguay", "Peru", "Philippines", "Poland", "Portugal", "Qatar", "Romania", "Russia",
+    "Rwanda", "Saint Kitts and Nevis", "Saint Lucia", "Saint Vincent and the Grenadines", "Samoa", "San Marino", "Sao Tome and Principe",
+    "Saudi Arabia", "Senegal", "Serbia", "Seychelles", "Sierra Leone", "Singapore", "Slovakia", "Slovenia", "Solomon Islands", "Somalia",
+    "South Africa", "South Korea", "South Sudan", "Spain", "Sri Lanka", "Sudan", "Suriname", "Sweden", "Switzerland", "Syria",
+    "Taiwan", "Tajikistan", "Tanzania", "Thailand", "Timor-Leste", "Togo", "Tonga", "Trinidad and Tobago", "Tunisia", "Turkey",
+    "Turkmenistan", "Tuvalu", "Uganda", "Ukraine", "United Arab Emirates", "United Kingdom", "United States", "Uruguay", "Uzbekistan", "Vanuatu",
+    "Vatican City", "Venezuela", "Vietnam", "Yemen", "Zambia", "Zimbabwe"
+  ];
+
+  // improved flag code resolver
+  function findCountryCode(country) {
+    const SPECIAL_MAP = {
+      "United States": "us", "United Kingdom": "gb", "South Korea": "kr", "North Korea": "kp",
+      "Russia": "ru", "Vietnam": "vn", "Taiwan": "tw", "Turkey": "tr", "Iran": "ir",
+      "Czech Republic": "cz", "North Macedonia": "mk", "Palestine": "ps", "Syria": "sy",
+      "Bosnia and Herzegovina": "ba", "Eswatini": "sz", "Congo": "cg"
+    };
+    if (SPECIAL_MAP[country]) return SPECIAL_MAP[country];
+    let code = country.toLowerCase().replace(/\s+/g, '-');
+    const simpleCodes = { "korea south": "kr", "korea north": "kp", "united states": "us", "united kingdom": "gb" };
+    if (simpleCodes[code]) return simpleCodes[code];
+    return code.slice(0, 2);
+  }
+
+  function getFlagURL(country) {
+    let cc = findCountryCode(country);
+    if (cc === "gb") cc = "gb";
+    return `https://flagcdn.com/w320/${cc}.png`;
+  }
+
+  // ========== GAME STATE ==========
+  let currentCountry = null;
+  let optionList = [];
+  let playerScore = 0;
+  let playerStreak = 0;
+  let playerLives = 5;
+  let currentDifficulty = "medium";   // easy=4opt, medium=6opt, hard=7opt
+  let isRoundActive = true;
+  let hasAnswered = false;
+  let isGameActive = true;
+
+  // DOM elements
+  const flagImg = document.getElementById('currentFlagImage');
+  const optionsDiv = document.getElementById('optionsContainer');
+  const globalMsgDiv = document.getElementById('globalMessageArea');
+  const scoreSpan = document.getElementById('totalScore');
+  const streakSpan = document.getElementById('streakCount');
+  const healthContainer = document.getElementById('healthBarContainer');
+  const nextBtn = document.getElementById('nextFlagButton');
+  const resetBtn = document.getElementById('fullResetButton');
+  const regionLegendSpan = document.getElementById('regionLegend');
+  const streakHintSpan = document.getElementById('streakHint');
+
+  // helper: update UI (scores, lives bar, streak)
+  function refreshInterface() {
+    scoreSpan.innerText = playerScore;
+    streakSpan.innerText = playerStreak;
+    streakHintSpan.innerHTML = playerStreak > 0 ? `🔥 STREAK x${playerStreak} 🔥` : `✨ streak bonus inactive`;
+    // update health bar (5 pips)
+    healthContainer.innerHTML = '';
+    for (let i = 0; i < 5; i++) {
+      const pip = document.createElement('div');
+      pip.className = 'health-pip';
+      if (i >= playerLives) pip.classList.add('lost');
+      healthContainer.appendChild(pip);
+    }
+    if (playerLives <= 0 && isGameActive) {
+      isGameActive = false;
+      isRoundActive = false;
+      globalMsgDiv.innerHTML = "💀 GAME OVER · YOU HAVE FALLEN · Press RESTART to continue your legend 💀";
+      optionsDiv.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:1.2rem; color:#ffbc6e;">🏁 SYSTEM FAILURE · RESTART TO REGAIN HONOR 🏁</div>`;
+      nextBtn.disabled = true;
+    } else {
+      nextBtn.disabled = !hasAnswered;
+    }
+  }
+
+  // generate random options pool
+  function generateOptionsForCountry(correct, diff) {
+    let others = NATIONS.filter(n => n !== correct);
+    let shuffledOthers = [...others];
+    for (let i = shuffledOthers.length - 1; i > 0; i--) {
+      let j = Math.floor(Math.random() * (i + 1));
+      [shuffledOthers[i], shuffledOthers[j]] = [shuffledOthers[j], shuffledOthers[i]];
+    }
+    let distractorsCount = diff === "easy" ? 3 : (diff === "medium" ? 5 : 6);
+    let distractors = shuffledOthers.slice(0, distractorsCount);
+    let opts = [...distractors, correct];
+    for (let i = opts.length - 1; i > 0; i--) {
+      let j = Math.floor(Math.random() * (i + 1));
+      [opts[i], opts[j]] = [opts[j], opts[i]];
+    }
+    return opts;
+  }
+
+  // points calculation based on difficulty + streak
+  function computePoints() {
+    let base = currentDifficulty === "easy" ? 10 : (currentDifficulty === "medium" ? 18 : 30);
+    let streakBonus = Math.min(playerStreak, 15) * 4;
+    return base + streakBonus;
+  }
+
+  // answer handler
+  function onAnswer(selectedCountry, btnElement) {
+    if (!isRoundActive || hasAnswered || !isGameActive || playerLives <= 0) return;
+    const isCorrect = (selectedCountry === currentCountry);
+    hasAnswered = true;
+    isRoundActive = false;
+
+    // flag animation
+    flagImg.classList.add('flag-pop');
+    setTimeout(() => flagImg.classList.remove('flag-pop'), 300);
+
+    const allBtns = document.querySelectorAll('.choice-card');
+    allBtns.forEach(btn => btn.disabled = true);
+
+    if (isCorrect) {
+      let earned = computePoints();
+      playerScore += earned;
+      playerStreak++;
+      globalMsgDiv.innerHTML = `🎉 GENIUS! +${earned} points (streak x${playerStreak}) 🎉`;
+      // highlight correct answer
+      allBtns.forEach(btn => {
+        if (btn.innerText === currentCountry) btn.classList.add('correct-highlight');
+      });
+    } else {
+      playerLives--;
+      playerStreak = 0;
+      globalMsgDiv.innerHTML = `❌ WRONG! The correct answer is ${currentCountry}. -1 life ❌`;
+      allBtns.forEach(btn => {
+        if (btn.innerText === currentCountry) btn.classList.add('correct-highlight');
+        if (btn.innerText === selectedCountry) btn.classList.add('wrong-highlight');
+      });
+      if (playerLives <= 0) {
+        refreshInterface();
+        globalMsgDiv.innerHTML = "💀 GAME OVER — NO LIVES LEFT. RESTART TO REDEEM YOURSELF 💀";
+        optionsDiv.innerHTML = `<div style="grid-column:1/-1; text-align:center; padding:20px; color:#ffa35c;">💀 GAME OVER · RESTART 💀</div>`;
+        nextBtn.disabled = true;
+        isGameActive = false;
+        refreshInterface();
+        return;
+      }
+    }
+    refreshInterface();
+    nextBtn.disabled = false;
+    setTimeout(() => {
+      if (isGameActive && playerLives > 0) globalMsgDiv.innerHTML = "⚔️ Good answer! Press NEXT FLAG to continue ⚔️";
+    }, 1300);
+  }
+
+  // load new flag and options
+  function loadNewRound() {
+    if (!isGameActive) return;
+    const randomIndex = Math.floor(Math.random() * NATIONS.length);
+    currentCountry = NATIONS[randomIndex];
+    optionList = generateOptionsForCountry(currentCountry, currentDifficulty);
+    isRoundActive = true;
+    hasAnswered = false;
+
+    // update flag with fallback
+    const imgUrl = getFlagURL(currentCountry);
+    flagImg.style.opacity = "0.6";
+    flagImg.src = imgUrl;
+    flagImg.onload = () => { flagImg.style.opacity = "1"; };
+    flagImg.onerror = () => { flagImg.src = "https://flagcdn.com/w320/un.png"; flagImg.style.opacity = "1"; };
+    regionLegendSpan.innerHTML = `🏁 ${currentCountry.length > 14 ? 'FLAG CHALLENGE' : 'NATIONAL SYMBOL'} 🏁`;
+
+    // render options grid
+    optionsDiv.innerHTML = '';
+    optionList.forEach(opt => {
+      const card = document.createElement('button');
+      card.className = 'choice-card';
+      card.innerText = opt;
+      if (!isRoundActive || hasAnswered) card.disabled = true;
+      card.addEventListener('click', (e) => onAnswer(opt, card));
+      optionsDiv.appendChild(card);
+    });
+
+    refreshInterface();
+    nextBtn.disabled = true;   // block next until answered
+    globalMsgDiv.innerHTML = currentDifficulty === "easy" ? "🌿 EASY MODE · 4 choices · lower reward" : (currentDifficulty === "medium" ? "⚡ MEDIUM · 6 options · solid reward" : "💀 HARD · 7 options · high risk / high point base");
+  }
+
+  // next flag action
+  function nextFlagAction() {
+    if (!isGameActive) {
+      globalMsgDiv.innerHTML = "⚠️ GAME OVER — restart first ⚠️";
+      return;
+    }
+    if (!hasAnswered) {
+      globalMsgDiv.innerHTML = "⛔ You must answer the current flag before advancing! ⛔";
+      setTimeout(() => { if(isGameActive) globalMsgDiv.innerHTML = "⚡ Choose a country above!"; }, 1000);
+      return;
+    }
+    if (playerLives > 0 && isGameActive) {
+      loadNewRound();
+    } else if (playerLives <= 0) {
+      globalMsgDiv.innerHTML = "💀 No lives left, restart the journey 💀";
+    }
+  }
+
+  // full reset game
+  function resetEntireGame() {
+    isGameActive = true;
+    playerScore = 0;
+    playerStreak = 0;
+    playerLives = 5;
+    hasAnswered = false;
+    isRoundActive = true;
+
+    const activeDiff = document.querySelector('.diff-btn.active');
+    if (activeDiff) currentDifficulty = activeDiff.getAttribute('data-diff');
+    else currentDifficulty = "medium";
+
+    // random fresh flag
+    const freshCountry = NATIONS[Math.floor(Math.random() * NATIONS.length)];
+    currentCountry = freshCountry;
+    optionList = generateOptionsForCountry(currentCountry, currentDifficulty);
+    const freshUrl = getFlagURL(currentCountry);
+    flagImg.src = freshUrl;
+    flagImg.onerror = () => { flagImg.src = "https://flagcdn.com/w320/un.png"; };
+    regionLegendSpan.innerHTML = `⚡ FLAG RESET · SHOW YOUR SKILL ⚡`;
+    optionsDiv.innerHTML = '';
+    optionList.forEach(opt => {
+      const card = document.createElement('button');
+      card.className = 'choice-card';
+      card.innerText = opt;
+      card.addEventListener('click', (e) => onAnswer(opt, card));
+      optionsDiv.appendChild(card);
+    });
+    isRoundActive = true;
+    hasAnswered = false;
+    refreshInterface();
+    globalMsgDiv.innerHTML = "🔄 GAME RESET! New flag, full lives. Become the vexillologist!";
+    nextBtn.disabled = true;
+    isGameActive = true;
+    if (playerLives <= 0) playerLives = 5;
+    refreshInterface();
+  }
+
+  // difficulty change with safety
+  function setDifficultyLevel(level) {
+    if (!isGameActive) {
+      resetEntireGame();
+    }
+    if (!hasAnswered && isRoundActive && isGameActive) {
+      globalMsgDiv.innerHTML = "⚠️ Answer current flag or reset before switching difficulty!";
+      return;
+    }
+    currentDifficulty = level;
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      if (btn.getAttribute('data-diff') === level) btn.classList.add('active');
+      else btn.classList.remove('active');
+    });
+    loadNewRound();
+    globalMsgDiv.innerHTML = `🔁 Difficulty changed to ${level.toUpperCase()} — new flag incoming!`;
+  }
+
+  // event binding
+  function bindEvents() {
+    nextBtn.addEventListener('click', nextFlagAction);
+    resetBtn.addEventListener('click', resetEntireGame);
+    document.querySelectorAll('.diff-btn').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        const level = btn.getAttribute('data-diff');
+        setDifficultyLevel(level);
+      });
+    });
+  }
+
+  // init
+  function initGame() {
+    currentDifficulty = "medium";
+    isGameActive = true;
+    playerScore = 0;
+    playerStreak = 0;
+    playerLives = 5;
+    hasAnswered = false;
+    isRoundActive = true;
+    const starterCountry = NATIONS[Math.floor(Math.random() * NATIONS.length)];
+    currentCountry = starterCountry;
+    optionList = generateOptionsForCountry(currentCountry, currentDifficulty);
+    flagImg.src = getFlagURL(currentCountry);
+    flagImg.onerror = () => { flagImg.src = "https://flagcdn.com/w320/un.png"; };
+    regionLegendSpan.innerHTML = "🌟 vexillum · identify correctly 🌟";
+    optionsDiv.innerHTML = '';
+    optionList.forEach(opt => {
+      const card = document.createElement('button');
+      card.className = 'choice-card';
+      card.innerText = opt;
+      card.addEventListener('click', (e) => onAnswer(opt, card));
+      optionsDiv.appendChild(card);
+    });
+    refreshInterface();
+    nextBtn.disabled = true;
+    globalMsgDiv.innerHTML = "🏆 VEXILLA ARCADE · choose the right nation, build combos! 🏆";
+  }
+
+  bindEvents();
+  initGame();
+</script>
+</body>
+</html>
